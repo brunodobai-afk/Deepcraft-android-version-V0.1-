@@ -1,56 +1,29 @@
-# Deepcraft-android-version-V0.1-
-my first version of deepcraft, its only for android for now soon I'll release the cross platform one
-
-
 # DeepCraft
 
-A minimal, voxel-based game inspired by Minecraft. Designed to run on as many devices as possible — from Android phones to ESP32.
+A lightweight 3D voxel world built for mobile devices (Processing).
 
 ## Features
 
-- 3D block world
-- Simple terrain generation
-- First-person movement
-- Android (first release)
+- 3D terrain with trees
+- Dual joystick controls (movement + camera)
+- Smooth movement and rotation
+- Flat world with height variation
 
-## Platforms
+## How to Run
 
-- Android (first release)
-- Linux (planned)
-- Windows (planned)
-- macOS (planned)
-- Raspberry Pi (planned)
-- ESP32 (planned)
+1. Download Processing for Android or Desktop
+2. Open the `.pde` file
+3. Press Run
 
-## Tech Stack
+## Controls
 
-- Kotlin / Java
-- OpenGL ES
-- Android Studio
+- Left joystick → Move
+- Right joystick → Look around
 
-## Download
+## Why I built this
 
-APK available in Releases.
-
-## How to Build
-
-1. Clone the repository
-2. Open in Android Studio
-3. Build and run
-
-## Contributing
-
-Pull requests are welcome. For major changes, please open an issue first.
+I wanted a game that runs on almost anything — even on a phone. No engine, no bloat. Just code.
 
 ## License
 
-MIT License. See LICENSE file for details.
-
-## Authors
-
-- Your Name
-
-## Acknowledgements
-
-- Inspired by Minecraft
-- Built with help from the open-source community
+MIT — do whatever you want with it.
