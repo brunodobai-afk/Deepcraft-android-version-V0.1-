@@ -27,3 +27,6 @@ I wanted a game that runs on almost anything — even on a phone. No engine, no 
 ## License
 
 MIT — do whatever you want with it.
+
+
+## also this is the absolute first version, it's buggy and not optimised only for mobile it's really bad soon I'll release better versions
