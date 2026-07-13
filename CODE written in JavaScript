@@ -1,0 +1,214 @@
+// DeepCraft v0.1 — Nuclear Joystick Fix
+float playerX = 0, playerZ = 0;
+float rotY = 0, rotX = 0;
+
+// === MOVEMENT JOYSTICK ===
+float j1x = 0, j1y = 0;
+boolean j1Active = false;
+float j1cx = 80, j1cy = 0;
+float j1r = 40;
+
+// === CAMERA JOYSTICK ===
+float j2x = 0, j2y = 0;
+boolean j2Active = false;
+float j2cx = 160, j2cy = 0;
+float j2r = 40;
+
+float blockSize = 40;
+int worldSize = 20;
+float groundY = 0;
+float cameraHeight = -100;
+float cameraSpeed = 0.001;
+
+void setup() {
+  size(800, 600, P3D);
+  frameRate(60);
+  noCursor();
+  j1cy = height - 120;
+  j2cy = height - 120;
+}
+
+float getTerrainHeight(float px, float pz) {
+  return groundY + sin(px * 0.05 + pz * 0.05) * 10;
+}
+
+float dist(float x1, float y1, float x2, float y2) {
+  return sqrt((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2));
+}
+
+void draw() {
+  background(135, 206, 235);
+
+  // === CAMERA ===
+  if (j2Active) {
+    float dx = j2x - j2cx;
+    float dy = j2y - j2cy;
+    float d = dist(j2x, j2y, j2cx, j2cy);
+    if (d > 5) {
+      float strength = min(d / j2r, 1.0);
+      rotY -= dx * cameraSpeed * strength;
+      rotX += dy * cameraSpeed * strength * 0.3;
+      rotX = constrain(rotX, -0.5, 0.5);
+    }
+  }
+
+  // === MOVEMENT ===
+  float speed = 5;
+  float newX = playerX;
+  float newZ = playerZ;
+  
+  if (j1Active) {
+    float d = dist(j1x, j1y, j1cx, j1cy);
+    if (d > 5) {
+      float angle = atan2(j1y - j1cy, j1x - j1cx);
+      float strength = min(d / j1r, 1.0);
+      newX += cos(angle) * speed * strength;
+      newZ += sin(angle) * speed * strength;
+    }
+  }
+
+  playerX = newX;
+  playerZ = newZ;
+
+  // === CAMERA ===
+  float camY = getTerrainHeight(playerX, playerZ) + cameraHeight;
+
+  pushMatrix();
+  translate(width/2, height/2, 0);
+  rotateX(rotX);
+  rotateY(rotY);
+  translate(-playerX, -camY, -playerZ);
+
+  // === WORLD ===
+  for (int i = 0; i < worldSize; i++) {
+    for (int j = 0; j < worldSize; j++) {
+      float bx = (i - worldSize/2.0) * blockSize;
+      float bz = (j - worldSize/2.0) * blockSize;
+      float by = getTerrainHeight(bx, bz);
+
+      float greenVal = map(by, groundY - 10, groundY + 10, 100, 220);
+      fill(50, greenVal, 50);
+
+      pushMatrix();
+      translate(bx, by, bz);
+      box(blockSize);
+      popMatrix();
+    }
+  }
+
+  // === TREES ===
+  float[][] treePositions = {
+    {2 * blockSize, 2 * blockSize},
+    {-3 * blockSize, 4 * blockSize},
+    {5 * blockSize, -2 * blockSize},
+    {-4 * blockSize, -3 * blockSize},
+    {6 * blockSize, -5 * blockSize},
+    {-6 * blockSize, 3 * blockSize},
+    {0, -6 * blockSize}
+  };
+  
+  for (int t = 0; t < treePositions.length; t++) {
+    float tx = treePositions[t][0];
+    float tz = treePositions[t][1];
+    float ty = getTerrainHeight(tx, tz);
+    
+    fill(150, 100, 50);
+    pushMatrix();
+    translate(tx, ty - blockSize/2, tz);
+    box(blockSize * 0.3, blockSize, blockSize * 0.3);
+    popMatrix();
+    
+    fill(50, 200, 50);
+    pushMatrix();
+    translate(tx, ty - blockSize * 1.5, tz);
+    box(blockSize * 1.2, blockSize * 0.6, blockSize * 1.2);
+    popMatrix();
+    
+    fill(40, 180, 40);
+    pushMatrix();
+    translate(tx, ty - blockSize * 2.1, tz);
+    box(blockSize * 1.5, blockSize * 0.6, blockSize * 1.5);
+    popMatrix();
+  }
+
+  popMatrix();
+
+  // Crosshair
+  fill(255);
+  noStroke();
+  ellipse(width/2, height/2, 6, 6);
+
+  // === NUCLEAR: JOYSTICKS FORCED ON TOP ===
+  // Disable depth test so they always appear on top
+  hint(DISABLE_DEPTH_TEST);
+  
+  drawJoystick(j1cx, j1cy, j1x, j1y, j1r);
+  drawJoystick(j2cx, j2cy, j2x, j2y, j2r);
+
+  fill(255, 255, 255, 150);
+  textSize(12);
+  textAlign(CENTER, CENTER);
+  text("MOVE", j1cx, j1cy + j1r + 20);
+  text("LOOK", j2cx, j2cy + j2r + 20);
+  
+  // Re-enable depth test for the next frame
+  hint(ENABLE_DEPTH_TEST);
+}
+
+void drawJoystick(float cx, float cy, float jx, float jy, float r) {
+  pushMatrix();
+  translate(cx, cy);
+
+  noFill();
+  stroke(255, 255, 255, 200);
+  strokeWeight(3);
+  ellipse(0, 0, r * 2, r * 2);
+
+  float ox = jx - cx;
+  float oy = jy - cy;
+  float d = dist(0, 0, ox, oy);
+  if (d > r) {
+    ox = (ox / d) * r;
+    oy = (oy / d) * r;
+  }
+
+  fill(255, 255, 255, 220);
+  noStroke();
+  ellipse(ox, oy, 20, 20);
+
+  popMatrix();
+}
+
+void mousePressed() {
+  float d1 = dist(mouseX, mouseY, j1cx, j1cy);
+  float d2 = dist(mouseX, mouseY, j2cx, j2cy);
+
+  if (d1 < j1r + 20) {
+    j1Active = true;
+    j1x = mouseX;
+    j1y = mouseY;
+  } else if (d2 < j2r + 20) {
+    j2Active = true;
+    j2x = mouseX;
+    j2y = mouseY;
+  }
+}
+
+void mouseDragged() {
+  if (j1Active) {
+    j1x = mouseX;
+    j1y = mouseY;
+  } else if (j2Active) {
+    j2x = mouseX;
+    j2y = mouseY;
+  }
+}
+
+void mouseReleased() {
+  j1Active = false;
+  j2Active = false;
+  j1x = j1cx;
+  j1y = j1cy;
+  j2x = j2cx;
+  j2y = j2cy;
+}
