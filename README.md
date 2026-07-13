@@ -30,3 +30,9 @@ MIT — do whatever you want with it.
 
 
 ## also this is the absolute first version, it's buggy and not optimised only for mobile it's really bad soon I'll release better versions
+
+
+
+## how to install
+
+to install deepcraft 0.1 you will need to install proccesing for android on your phone, open it, click the "+" icon, copy the file named "CODE written in JavaScript" and run it! now you can try the absolute demo of my game for android! this is the first version so do not expect much I will soon bring better versions,whit more improvements, thank you for trying it! 
